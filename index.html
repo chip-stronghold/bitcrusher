@@ -21,10 +21,11 @@
     </header>
 
     <nav class="mode-tabs" aria-label="mode">
-      <button type="button" id="tab-crush" class="tab is-active" data-mode="crush">BITCRUSHER</button>
-      <button type="button" id="tab-granny" class="tab" data-mode="granny">GRANNY VO</button>
-      <button type="button" id="tab-hamster" class="tab" data-mode="hamster">HAMSTER</button>
-      <button type="button" id="tab-news" class="tab" data-mode="news">NEWS 1960</button>
+      <button type="button" id="tab-crush" class="tab is-active" data-mode="crush"><span class="tab-long">BITCRUSHER</span><span class="tab-short">CRUSH</span></button>
+      <button type="button" id="tab-granny" class="tab" data-mode="granny"><span class="tab-long">GRANNY VO</span><span class="tab-short">GRANNY</span></button>
+      <button type="button" id="tab-hamster" class="tab" data-mode="hamster"><span class="tab-long">HAMSTER</span><span class="tab-short">HAMSTER</span></button>
+      <button type="button" id="tab-news" class="tab" data-mode="news"><span class="tab-long">NEWS 1960</span><span class="tab-short">NEWS '60</span></button>
+      <button type="button" id="tab-octo" class="tab" data-mode="octo"><span class="tab-long">OCTOPUS</span><span class="tab-short">OCTO</span></button>
     </nav>
 
     <section class="screen" aria-label="recorder">
@@ -186,6 +187,44 @@
         <label class="lbl" for="n-wow">WOW</label>
         <input id="n-wow" class="slider" type="range" min="0" max="100" step="1" value="10">
         <output id="n-wow-val" class="readout">10%</output>
+      </div>
+    </section>
+
+    <section class="panel mode-panel" id="panel-octo" aria-label="octopus underwater voice controls" hidden>
+      <div class="panel-row">
+        <label class="lbl" for="octo-preset">PRESET</label>
+        <div class="select-wrap">
+          <select id="octo-preset" class="select">
+            <option value="snorkel">SNORKEL — JUST WET</option>
+            <option value="octopus" selected>OCTOPUS — CLASSIC</option>
+            <option value="baby">BABY — TINY OCTO</option>
+            <option value="custom">CUSTOM</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel-row slider-row">
+        <label class="lbl" for="o-pitch">PITCH</label>
+        <input id="o-pitch" class="slider" type="range" min="0" max="12" step="1" value="6">
+        <output id="o-pitch-val" class="readout">+6</output>
+      </div>
+
+      <div class="panel-row slider-row">
+        <label class="lbl" for="o-depth">DEPTH</label>
+        <input id="o-depth" class="slider" type="range" min="0" max="100" step="1" value="50">
+        <output id="o-depth-val" class="readout">50%</output>
+      </div>
+
+      <div class="panel-row slider-row">
+        <label class="lbl" for="o-gurgle">GURGLE</label>
+        <input id="o-gurgle" class="slider" type="range" min="0" max="100" step="1" value="55">
+        <output id="o-gurgle-val" class="readout">55%</output>
+      </div>
+
+      <div class="panel-row slider-row">
+        <label class="lbl" for="o-bubbles">BUBBLES</label>
+        <input id="o-bubbles" class="slider" type="range" min="0" max="100" step="1" value="45">
+        <output id="o-bubbles-val" class="readout">45%</output>
       </div>
     </section>
 

@@ -112,7 +112,7 @@ body {
 /* ---------- Mode tabs ---------- */
 .mode-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
 }
 .tab {
@@ -120,9 +120,10 @@ body {
   border: 0;
   cursor: pointer;
   font-family: "Press Start 2P", monospace;
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  padding: 14px 4px;
+  font-size: 8px;
+  letter-spacing: 1px;
+  padding: 14px 2px;
+  white-space: nowrap;
   color: var(--ink-dim);
   background: #0a0428;
   box-shadow:
@@ -132,10 +133,12 @@ body {
   border-radius: 2px;
   transition: transform 0.06s linear, color 0.1s linear;
 }
+.tab-short { display: none; }
 @media (max-width: 420px) {
-  .mode-tabs { gap: 6px; }
-  .tab { font-size: 7px; letter-spacing: 0.5px; padding: 12px 2px; white-space: nowrap; }
-  .tab.is-active::after { content: none; }
+  .mode-tabs { gap: 5px; }
+  .tab { font-size: 7px; letter-spacing: 0.5px; padding: 12px 1px; }
+  .tab-long { display: none; }
+  .tab-short { display: inline; }
 }
 .tab:hover { color: var(--ink); }
 .tab.is-active {
@@ -148,10 +151,7 @@ body {
     0 4px 0 #000;
   text-shadow: 0 2px 0 #553f00;
 }
-.tab.is-active::after {
-  content: " ▼";
-  color: var(--yellow);
-}
+
 .tab:focus-visible { outline: 2px dashed var(--cyan); outline-offset: 4px; }
 
 /* ---------- Pixel border helper (fake 4-side outline) ---------- */

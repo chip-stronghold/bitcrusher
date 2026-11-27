@@ -85,7 +85,7 @@ export async function makeHamster(sourceBuffer, opts) {
 
 // ---------- Varispeed (tape speed-up) ----------
 // Linear-interp resample. factor > 1 → higher pitch, shorter duration.
-function varispeed(input, factor) {
+export function varispeed(input, factor) {
   const outLen = Math.max(1, Math.floor((input.length - 1) / factor));
   const out = new Float32Array(outLen);
   for (let i = 0; i < outLen; i++) {
@@ -102,7 +102,7 @@ function varispeed(input, factor) {
 // correlation against the natural continuation of the previous grain,
 // so grain boundaries land where waveforms align — far less metallic
 // than fixed-hop overlap-add.
-function timeStretchWSOLA(input, sampleRate, alpha) {
+export function timeStretchWSOLA(input, sampleRate, alpha) {
   const n = input.length;
   const outLen = Math.floor(n * alpha);
   const out = new Float32Array(outLen);

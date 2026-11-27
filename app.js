@@ -2,6 +2,7 @@ import { crush } from "./crusher.js";
 import { makeGranny, GRANNY_PRESETS } from "./granny.js";
 import { makeHamster, HAMSTER_PRESETS } from "./hamster.js";
 import { makeNewscast, NEWSCAST_PRESETS } from "./newscast.js";
+import { makeOctopus, OCTOPUS_PRESETS } from "./octopus.js";
 import { encodeWAV } from "./wav-encoder.js";
 
 // ---------------- DOM ----------------
@@ -21,10 +22,12 @@ const tabCrush = $("tab-crush");
 const tabGranny = $("tab-granny");
 const tabHamster = $("tab-hamster");
 const tabNews = $("tab-news");
+const tabOcto = $("tab-octo");
 const panelCrush = $("panel-crush");
 const panelGranny = $("panel-granny");
 const panelHamster = $("panel-hamster");
 const panelNews = $("panel-news");
+const panelOcto = $("panel-octo");
 const marqueeTitle = $("marquee-title");
 const marqueeSub = $("marquee-sub");
 
@@ -33,10 +36,11 @@ const MARQUEE = {
   granny:  { title: "GRANNY VO",  sub: "★ OLD-LADY VOICE PROCESSOR ★", page: "GRANNY VO ][" },
   hamster: { title: "HAMSTER",    sub: "★ CARTOON RODENT VOICE ★",     page: "HAMSTER ][" },
   news:    { title: "NEWS 1960",  sub: "★ VINTAGE BROADCAST VOICE ★",  page: "NEWS 1960 ][" },
+  octo:    { title: "OCTOPUS",    sub: "★ UNDERWATER CARTOON VOICE ★", page: "OCTOPUS ][" },
 };
 
-const TABS = { crush: tabCrush, granny: tabGranny, hamster: tabHamster, news: tabNews };
-const PANELS = { crush: panelCrush, granny: panelGranny, hamster: panelHamster, news: panelNews };
+const TABS = { crush: tabCrush, granny: tabGranny, hamster: tabHamster, news: tabNews, octo: tabOcto };
+const PANELS = { crush: panelCrush, granny: panelGranny, hamster: panelHamster, news: panelNews, octo: panelOcto };
 
 // Bitcrusher controls
 const presetSel = $("preset");
@@ -73,11 +77,20 @@ const nNoiseEl = $("n-noise");
 const nWowEl = $("n-wow");
 const NEWS_SLIDERS = [nBandEl, nSquashEl, nNoiseEl, nWowEl];
 
+// Octopus controls
+const octoPresetSel = $("octo-preset");
+const oPitchEl = $("o-pitch");
+const oDepthEl = $("o-depth");
+const oGurgleEl = $("o-gurgle");
+const oBubblesEl = $("o-bubbles");
+const OCTO_SLIDERS = [oPitchEl, oDepthEl, oGurgleEl, oBubblesEl];
+
 // ---------------- State ----------------
 const MAX_DURATION_CRUSH = 5;    // sec
 const MAX_DURATION_GRANNY = 15;  // sec (room for a full VO line)
 const MAX_DURATION_HAMSTER = 10; // sec (short cartoon lines)
 const MAX_DURATION_NEWS = 15;    // sec (a full bulletin line)
+const MAX_DURATION_OCTO = 10;    // sec (short cartoon lines)
 
 const PRESETS = {
   clean:     { bits: 16, rate: 44100 },
@@ -86,7 +99,7 @@ const PRESETS = {
   destroyed: { bits: 4,  rate: 8000  },
 };
 
-let mode = "crush";                // "crush" | "granny" | "hamster" | "news"
+let mode = "crush";                // "crush" | "granny" | "hamster" | "news" | "octo"
 let audioCtx = null;
 let workletReady = false;
 let recordingState = null;
@@ -100,7 +113,8 @@ applyCrushPreset(presetSel.value);
 applyGrannyPreset(grannyPresetSel.value);
 applyHamsterPreset(hamsterPresetSel.value);
 applyNewsPreset(newsPresetSel.value);
-[bitsEl, rateEl, pitchEl, wobbleEl, wobbleRateEl, ageEl, hPitchEl, hSpeedEl, hSqueakEl, ...NEWS_SLIDERS].forEach(syncFill);
+applyOctoPreset(octoPresetSel.value);
+[bitsEl, rateEl, pitchEl, wobbleEl, wobbleRateEl, ageEl, hPitchEl, hSpeedEl, hSqueakEl, ...NEWS_SLIDERS, ...OCTO_SLIDERS].forEach(syncFill);
 updateModeUI();
 
 // ---------------- Mode switching ----------------
@@ -133,6 +147,7 @@ function currentMaxDuration() {
   if (mode === "granny") return MAX_DURATION_GRANNY;
   if (mode === "hamster") return MAX_DURATION_HAMSTER;
   if (mode === "news") return MAX_DURATION_NEWS;
+  if (mode === "octo") return MAX_DURATION_OCTO;
   return MAX_DURATION_CRUSH;
 }
 
@@ -141,6 +156,7 @@ function restingHint() {
   if (mode === "crush") return `PRESS START TO RECORD ${cap} SEC`;
   if (mode === "hamster") return `SPEAK SLOW & CLEAR — UP TO ${cap} SEC`;
   if (mode === "news") return `READ YOUR COPY — UP TO ${cap} SEC`;
+  if (mode === "octo") return `BLUB YOUR LINES — UP TO ${cap} SEC`;
   return `PRESS START TO RECORD UP TO ${cap} SEC`;
 }
 
@@ -349,6 +365,11 @@ async function render() {
       outBuf = await makeGranny(sourceBuffer, { semitones, wobbleDepth, wobbleRateHz, age });
       const prefix = sourceLabel === "recording" ? "granny" : `granny-${sourceLabel}`;
       const tag = grannyPresetSel.value === "custom" ? "custom" : grannyPresetSel.value;
+      filename = `${prefix}-${tag}-${timestamp()}.wav`;
+    } else if (mode === "octo") {
+      outBuf = await makeOctopus(sourceBuffer, octoOpts());
+      const prefix = sourceLabel === "recording" ? "octopus" : `octopus-${sourceLabel}`;
+      const tag = octoPresetSel.value === "custom" ? "custom" : octoPresetSel.value;
       filename = `${prefix}-${tag}-${timestamp()}.wav`;
     } else if (mode === "news") {
       const opts = newsOpts();
@@ -560,6 +581,56 @@ function matchNewsPreset() {
   return null;
 }
 
+// ---------------- Octopus controls ----------------
+octoPresetSel.addEventListener("change", () => {
+  if (octoPresetSel.value === "custom") return;
+  applyOctoPreset(octoPresetSel.value);
+  scheduleRender();
+});
+
+OCTO_SLIDERS.forEach((el) => {
+  el.addEventListener("input", () => {
+    syncFill(el);
+    updateOctoReadouts();
+    octoPresetSel.value = matchOctoPreset() || "custom";
+    scheduleRender();
+  });
+});
+
+function octoOpts() {
+  return {
+    semitones: +oPitchEl.value,
+    depth:     +oDepthEl.value / 100,
+    gurgle:    +oGurgleEl.value / 100,
+    bubbles:   +oBubblesEl.value / 100,
+  };
+}
+
+function applyOctoPreset(key) {
+  const p = OCTOPUS_PRESETS[key];
+  if (!p) return;
+  oPitchEl.value = String(p.semitones);
+  oDepthEl.value = String(Math.round(p.depth * 100));
+  oGurgleEl.value = String(Math.round(p.gurgle * 100));
+  oBubblesEl.value = String(Math.round(p.bubbles * 100));
+  OCTO_SLIDERS.forEach(syncFill);
+  updateOctoReadouts();
+}
+
+function updateOctoReadouts() {
+  $("o-pitch-val").textContent = "+" + oPitchEl.value;
+  [oDepthEl, oGurgleEl, oBubblesEl].forEach((el) => { $(el.id + "-val").textContent = el.value + "%"; });
+}
+
+function matchOctoPreset() {
+  const o = octoOpts();
+  for (const [k, p] of Object.entries(OCTOPUS_PRESETS)) {
+    if (p.semitones === o.semitones &&
+        ["depth", "gurgle", "bubbles"].every((key) => approx(p[key], o[key], 0.005))) return k;
+  }
+  return null;
+}
+
 // ---------------- Shared ----------------
 function syncFill(input) {
   const min = +input.min, max = +input.max, val = +input.value;
@@ -586,6 +657,7 @@ function statusForMode() {
   if (mode === "granny") return "AGE";
   if (mode === "hamster") return "SQUEAK";
   if (mode === "news") return "ON AIR";
+  if (mode === "octo") return "BLUB";
   return "CRUNCH";
 }
 
